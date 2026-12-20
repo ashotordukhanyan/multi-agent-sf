@@ -1,0 +1,13 @@
+{
+  "hooks": {
+    "SessionStart": [
+      { "hooks": [ { "type": "command", "command": "cmd.exe /d /c %AGENT_ROOT%\\.agents\\bin\\log.bat" } ] }
+    ],
+    "UserPromptSubmit": [
+      { "hooks": [ { "type": "command", "command": "cmd.exe /d /c %AGENT_ROOT%\\.agents\\bin\\log.bat" } ] }
+    ],
+    "Stop": [
+      { "hooks": [ { "type": "command", "command": "cmd.exe /d /c %AGENT_ROOT%\\.agents\\bin\\log.bat" } ] }
+    ]
+  }
+}

@@ -1,0 +1,10 @@
+# Project-local Codex config (CODEX_HOME points here via launch-agent.bat).
+# Role profiles (<role>.config.toml) are generated next to this file at launch.
+
+[features]
+hooks = true
+
+# Agents work in their worktree but must write bus messages here.
+# Edit this path to match where you cloned the repo.
+[sandbox_workspace_write]
+writable_roots = ['C:\dev\multi-agent-sf\.agents\runs']

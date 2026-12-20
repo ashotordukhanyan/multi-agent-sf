@@ -1,0 +1,14 @@
+# Isolated CLI config homes: keep only the tracked config
+.agents/claude-home/*
+!.agents/claude-home/settings.json
+.agents/codex-home/*
+!.agents/codex-home/config.toml
+!.agents/codex-home/hooks.json
+
+# Run data and analytics
+.agents/runs/
+.agents/*.duckdb
+.agents/*.duckdb.wal
+
+# Tools you download
+.agents/bin/*.exe
