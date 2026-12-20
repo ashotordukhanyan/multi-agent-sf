@@ -1,0 +1,13 @@
+{
+  "hooks": {
+    "SessionStart": [
+      { "hooks": [ { "type": "command", "command": "cmd.exe /d /c %FACTORY_DIR%\\bin\\log.bat" } ] }
+    ],
+    "UserPromptSubmit": [
+      { "hooks": [ { "type": "command", "command": "cmd.exe /d /c %FACTORY_DIR%\\bin\\log.bat" } ] }
+    ],
+    "Stop": [
+      { "hooks": [ { "type": "command", "command": "cmd.exe /d /c %FACTORY_DIR%\\bin\\log.bat" } ] }
+    ]
+  }
+}

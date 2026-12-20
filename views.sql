@@ -1,16 +1,19 @@
--- DuckDB views over the project's JSONL files. Run from the repo root
+-- DuckDB views over the project's JSONL files. Run from the lab root
 -- (setup-db.bat does this). The database stores only these definitions.
 
 -- One row per hook event (SessionStart, UserPromptSubmit, Stop)
 CREATE OR REPLACE VIEW events AS
 SELECT *
-FROM read_json_auto('.agents/runs/*/events/*.jsonl',
+FROM read_json_auto('.lab/runs/*/events/*.jsonl',
                     union_by_name = true, ignore_errors = true)
 WHERE event <> 'seed';  -- setup-db.bat writes one seed line per folder so views bind on a fresh clone
 
 -- One row per agent session, tagged with role, task, run and prompt version
 CREATE OR REPLACE VIEW sessions AS
 SELECT session,
+       any_value(session_name)   AS session_name,
+       any_value(lab)            AS lab,
+       any_value(pane)           AS pane,
        any_value(cli)            AS cli,
        any_value(role)           AS role,
        any_value(task)           AS task,
@@ -32,7 +35,7 @@ SELECT sessionId                                 AS session,
        message.usage.output_tokens               AS outp
 FROM (
   SELECT DISTINCT ON (message.id) *
-  FROM read_json_auto('.agents/claude-home/projects/*/*.jsonl',
+  FROM read_json_auto('.lab/claude-home/projects/*/*.jsonl',
                       union_by_name = true, ignore_errors = true)
   WHERE type = 'assistant'
 );
@@ -47,7 +50,7 @@ SELECT regexp_extract(filename, '([0-9a-f-]{36})\.jsonl', 1) AS session,
        max(t.output_tokens)                                 AS outp
 FROM (
   SELECT filename, payload.info.total_token_usage AS t
-  FROM read_json_auto('.agents/codex-home/sessions/*/*/*/rollout-*.jsonl*',
+  FROM read_json_auto('.lab/codex-home/sessions/*/*/*/rollout-*.jsonl*',
                       filename = true, union_by_name = true, ignore_errors = true)
   WHERE type = 'event_msg'
     AND payload.type = 'token_count'
@@ -63,7 +66,7 @@ SELECT session, 'codex'  AS cli, fresh_in, cache_read, cache_write, outp FROM co
 
 -- Tokens by run, role, CLI and prompt version
 CREATE OR REPLACE VIEW usage_by_role AS
-SELECT s.run, s.role, s.cli, s.prompt_version,
+SELECT s.lab, s.run, s.role, s.cli, s.prompt_version,
        count(DISTINCT s.session) AS sessions,
        sum(u.fresh_in)    AS fresh_in,
        sum(u.cache_read)  AS cache_read,
@@ -79,7 +82,7 @@ CREATE OR REPLACE VIEW bus AS
 SELECT regexp_extract(filename, '[/\\]runs[/\\]([^/\\]+)[/\\]', 1) AS run,
        regexp_extract(filename, '([^/\\]+)\.json$', 1)            AS msg,
        *
-FROM read_json_auto('.agents/runs/*/bus/*.json',
+FROM read_json_auto('.lab/runs/*/bus/*.json',
                     filename = true, union_by_name = true, ignore_errors = true)
 WHERE type <> 'seed';
 
