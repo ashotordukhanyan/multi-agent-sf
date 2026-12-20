@@ -25,6 +25,7 @@ SELECT session,
 FROM events
 GROUP BY session;
 
+-- Transcripts are copied into .lab/transcripts/<cli>/<session>.jsonl by the Stop hook.
 -- Claude Code: one row per model response (deduped; streaming can repeat lines)
 CREATE OR REPLACE VIEW claude_usage AS
 SELECT sessionId                                 AS session,
@@ -35,7 +36,7 @@ SELECT sessionId                                 AS session,
        message.usage.output_tokens               AS outp
 FROM (
   SELECT DISTINCT ON (message.id) *
-  FROM read_json_auto('.lab/claude-home/projects/*/*.jsonl',
+  FROM read_json_auto('.lab/transcripts/claude/*.jsonl',
                       union_by_name = true, ignore_errors = true)
   WHERE type = 'assistant'
 );
@@ -43,14 +44,14 @@ FROM (
 -- Codex: highest running total per session.
 -- OpenAI input_tokens INCLUDES cached tokens, so subtract them to get fresh input.
 CREATE OR REPLACE VIEW codex_usage AS
-SELECT regexp_extract(filename, '([0-9a-f-]{36})\.jsonl', 1) AS session,
+SELECT regexp_extract(filename, '([^/\\]+?)\.jsonl', 1) AS session,
        max(t.input_tokens - t.cached_input_tokens)          AS fresh_in,
        max(t.cached_input_tokens)                           AS cache_read,
        0                                                    AS cache_write,
        max(t.output_tokens)                                 AS outp
 FROM (
   SELECT filename, payload.info.total_token_usage AS t
-  FROM read_json_auto('.lab/codex-home/sessions/*/*/*/rollout-*.jsonl*',
+  FROM read_json_auto('.lab/transcripts/codex/*.jsonl*',
                       filename = true, union_by_name = true, ignore_errors = true)
   WHERE type = 'event_msg'
     AND payload.type = 'token_count'

@@ -1,0 +1,7 @@
+# Base of the project-level Codex config that launch-agent.bat writes into each
+# agent's worktree as .codex\config.toml (git-ignored via the lab repo's
+# .git\info\exclude). The launcher puts developer_instructions above this and the
+# writable folders below it. Your user-level Codex config is never touched.
+
+[features]
+hooks = true

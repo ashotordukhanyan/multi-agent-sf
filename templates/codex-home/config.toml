@@ -1,7 +1,0 @@
-# Lab-local Codex config. new-lab.bat copies this into <lab>\.lab\codex-home,
-# and launch-agent.bat points CODEX_HOME there.
-# Per-agent profiles (<role>-<task>.config.toml) are generated next to it at launch;
-# they carry the system prompt and the lab's writable folders. No paths are hardcoded here.
-
-[features]
-hooks = true

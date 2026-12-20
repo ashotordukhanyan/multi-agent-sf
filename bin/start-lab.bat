@@ -1,6 +1,7 @@
 @echo off
 rem start-lab.bat <lab_dir> <run_id> [claude|codex]
-rem Usually called through <lab>\start.bat. Run it from inside herdr.
+rem Usually called through <lab>\start.bat, a two-line wrapper that new-lab.bat writes
+rem into each lab folder (it isn't in this repo). Run it from inside herdr.
 rem Creates a herdr workspace named after the lab, with a lead pane and an adr pane.
 rem Start engineers and verifiers later with <lab>\agent.bat as the lead creates tasks.
 setlocal EnableExtensions DisableDelayedExpansion

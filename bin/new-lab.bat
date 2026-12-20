@@ -1,7 +1,7 @@
 @echo off
 rem new-lab.bat <lab_dir> [repo_url_or_path]
-rem Creates a self-contained lab: a project checkout, worktrees, isolated CLI config,
-rem run data and analytics, all under <lab_dir>. Nothing is written anywhere else.
+rem Creates a self-contained lab: a project checkout, worktrees, run data, transcript
+rem copies and analytics, all under <lab_dir>. Your Claude and Codex config is not touched.
 setlocal EnableExtensions
 
 if "%~1"=="" goto :usage
@@ -28,12 +28,17 @@ if errorlevel 1 git -C "%LAB_DIR%\repo" commit -q --allow-empty -m "Initial comm
 
 rem --- Lab state ----------------------------------------------------------------
 set "S=%LAB_DIR%\.lab"
-mkdir "%S%\runs" "%S%\prompts" "%LAB_DIR%\wt" || exit /b 1
-xcopy /e /i /q /y "%FACTORY_DIR%\templates\claude-home" "%S%\claude-home" >nul || exit /b 1
-xcopy /e /i /q /y "%FACTORY_DIR%\templates\codex-home"  "%S%\codex-home"  >nul || exit /b 1
-xcopy /e /i /q /y "%FACTORY_DIR%\templates\shared"      "%S%\shared"      >nul || exit /b 1
+mkdir "%S%\runs" "%S%\prompts" "%S%\transcripts\claude" "%S%\transcripts\codex" "%LAB_DIR%\wt" || exit /b 1
+xcopy /e /i /q /y "%FACTORY_DIR%\templates\shared" "%S%\shared" >nul || exit /b 1
 
-rem --- Convenience wrappers (they point at this machine's factory) --------------
+rem Each agent's worktree gets a .codex\ folder; keep it out of git without touching
+rem the project's .gitignore (info\exclude is local to this clone).
+if not exist "%LAB_DIR%\repo\.git\info" mkdir "%LAB_DIR%\repo\.git\info"
+>>"%LAB_DIR%\repo\.git\info\exclude" echo .codex/
+
+rem --- Wrappers written into the lab folder (not part of the factory repo) ---------
+rem agent.bat -> launch-agent.bat, start.bat -> start-lab.bat, db.bat -> setup-db.bat + DuckDB.
+rem They contain this machine's factory path, so each lab works from any directory.
 > "%LAB_DIR%\agent.bat" echo @"%FACTORY_DIR%\bin\launch-agent.bat" "%%~dp0." %%*
 > "%LAB_DIR%\start.bat" echo @"%FACTORY_DIR%\bin\start-lab.bat" "%%~dp0." %%*
 > "%LAB_DIR%\db.bat"    echo @"%FACTORY_DIR%\bin\setup-db.bat" "%%~dp0." ^&^& "%FACTORY_DIR%\bin\duckdb.exe" "%%~dp0.lab\analytics.duckdb"
@@ -41,13 +46,10 @@ rem --- Convenience wrappers (they point at this machine's factory) ------------
 echo.
 echo Lab "%LAB_NAME%" created at %LAB_DIR%
 echo.
-echo Next:
-echo   1. Sign in once for each CLI you'll use in this lab:
-echo        set CLAUDE_CONFIG_DIR=%S%\claude-home ^&^& claude
-echo        set CODEX_HOME=%S%\codex-home ^&^& codex       (then approve hooks in /hooks)
-echo   2. From a herdr pane:  %LAB_DIR%\start.bat ^<run_id^> [claude^|codex]
-echo      or one agent:        %LAB_DIR%\agent.bat ^<role^> ^<task_id^> ^<claude^|codex^> ^<run_id^>
-echo   3. Analytics:           %LAB_DIR%\db.bat
+echo Next, from a herdr pane:
+echo   Lead + adr agents:  %LAB_DIR%\start.bat ^<run_id^> [claude^|codex]
+echo   One agent:          %LAB_DIR%\agent.bat ^<role^> ^<task_id^> ^<claude^|codex^> ^<run_id^>
+echo   Analytics:          %LAB_DIR%\db.bat
 exit /b 0
 
 :usage
